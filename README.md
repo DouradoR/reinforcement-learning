@@ -1,6 +1,6 @@
 # Reinforcement Learning — PPGI071 (UFAL)
 
-Repositório de estudos e materiais demonstrativos desenvolvidos para a disciplina **PPGI071 — Aprendizado por Reforço** (Mestrado em Informática, Instituto de Computação — UFAL), com foco em fundamentos formais, implementações didáticas do zero e aplicações voltadas a controle de sistemas físicos e *Edge AI*.
+Repositório de estudos e materiais demonstrativos desenvolvidos para a disciplina **PPGI071 — Aprendizado por Reforço** (Mestrado em Informática, Instituto de Computação — UFAL), com foco em fundamentos formais, implementações didáticas do zero e aplicações voltadas a controle de sistemas físicos.
 
 **Autor:** Roberto da Silva Dourado Vasconcelos · `2026.2`
 
@@ -10,7 +10,7 @@ Repositório de estudos e materiais demonstrativos desenvolvidos para a discipli
 
 | Código | Tema | Ambiente | Referência | Links |
 |---|---|---|---|---|
-| **B2** | SARSA Semi-Gradiente com *Tile Coding* | `MountainCar-v0` | Sutton & Barto (2018), §§ 10.1–10.2 (e §§ 9.5.4–9.6) | [Material (README)](./B2-sarsa-tile-coding/README.md) · [Scripts](./B2-sarsa-tile-coding/scripts/) · [Guia dos scripts](./B2-sarsa-tile-coding/scripts/README.md) · [requirements.txt](./B2-sarsa-tile-coding/requirements.txt) |
+| **B2** | SARSA Semi-Gradiente com *Tile Coding* | `MountainCar-v0` | Sutton & Barto (2018), §§ 10.1–10.2 (e §§ 9.5.4–9.6) | [B2-sarsa-tile-coding](./B2-sarsa-tile-coding/README.md) |
 
 ## Execução rápida (B2)
 
