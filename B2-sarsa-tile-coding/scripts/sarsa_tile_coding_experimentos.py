@@ -1,7 +1,8 @@
 """
-Experimentos do material P1 — SARSA semi-gradiente com Tile Coding no MountainCar-v0.
+Experimentos do material P1 (B2) — SARSA semi-gradiente com Tile Coding no MountainCar-v0.
 
-Gera tres figuras em ../media/, cada uma respondendo a uma pergunta concreta:
+Importa a implementacao didatica de `sarsa_tile_coding.py` e gera tres figuras
+em ../media/, cada uma respondendo a uma pergunta concreta:
 
     ablacao     Politica aleatoria x grade unica (m=1) x Tile Coding (m=8)
                 com media e faixa de +/- 1 desvio padrao entre sementes.
@@ -13,10 +14,10 @@ Gera tres figuras em ../media/, cada uma respondendo a uma pergunta concreta:
 Requer numpy, gymnasium e matplotlib (dispensavel com --sem-figura).
 
 Usar:
-    python experimentos.py
-    python experimentos.py --rapido
-    python experimentos.py --experimento ablacao --sementes 10
-    python experimentos.py --rapido --sem-figura
+    python sarsa_tile_coding_experimentos.py
+    python sarsa_tile_coding_experimentos.py --rapido
+    python sarsa_tile_coding_experimentos.py --experimento ablacao --sementes 10
+    python sarsa_tile_coding_experimentos.py --rapido --sem-figura
 """
 
 from __future__ import annotations
@@ -27,21 +28,13 @@ import time
 
 import numpy as np
 
-from sarsa_semigradiente import (
+from sarsa_tile_coding import (
     LIMITES_MOUNTAINCAR,
     avaliar_politica_aleatoria,
     treinar_sarsa_semigradiente,
 )
 
 DIR_MEDIA = Path(__file__).resolve().parent.parent / "media"
-
-
-def _suavizar(curva: np.ndarray, janela: int = 10) -> np.ndarray:
-    """Media movel causal simples apenas para visualizacao quando desejado."""
-    if janela <= 1 or len(curva) < janela:
-        return curva
-    kernel = np.ones(janela, dtype=np.float64) / janela
-    return np.convolve(curva, kernel, mode="same")
 
 
 def experimento_ablacao(

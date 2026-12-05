@@ -1,7 +1,7 @@
 # SARSA Semi-Gradiente com *Tile Coding*
 
-Autoria: Roberto da Silva Dourado Vasconcelos · 2026.2 · PPGI071 Aprendizado por Reforço (UFAL)  
-Referência: Sutton & Barto (2018), §§ 9.5.4, 9.6, 10.1–10.2 (pp. 217–223, 243–248)
+Autoria: Roberto Dourado · 2026.2 · PPGI071 Aprendizado por Reforço (UFAL)  
+Referência: Sutton & Barto (2018), §§ 10.1–10.2 (pp. 243–248), com base de *tile coding* em §§ 9.5.4–9.6 (pp. 217–223)
 
 ---
 
@@ -20,7 +20,7 @@ Daí nasce a **ideia central** deste material: em espaços de estados contínuos
 ### 1. Classificação
 
 - **Aproximação de funções (linear):** estima $q_\pi(s, a)$ por um vetor de pesos $\mathbf{w} \in \mathbb{R}^d$ em todo $\mathcal{S}$ contínuo, em vez de tabela por estado (Sutton & Barto, 2018, § 9.4).
-- ***Model-free*:** não conhece nem estima a dinâmica $p(s', r \mid s, a)$ da aula 03; aprende apenas das transições observadas.
+- ***Model-free*:** não conhece nem estima a dinâmica $p(s', r \mid s, a)$; aprende apenas das transições observadas.
 - ***On-policy*:** atualiza $\mathbf{w}$ usando a ação $A_{t+1}$ efetivamente escolhida pela própria política de comportamento $\pi$.
 - **Controle:** melhora iterativamente a política $\pi(a \mid s)$ para maximizar o retorno $G_t$.
 - **Tarefa episódica:** assume estado terminal absorvente ($x \ge 0{,}5$ no `MountainCar-v0`), permitindo $\gamma = 1$; tarefas contínuas sem término requerem $\gamma < 1$ ou recompensa média diferencial (§ 10.3).
@@ -37,6 +37,8 @@ $$\mathbf{w} \leftarrow \mathbf{w} + \alpha \Big[ R_{t+1} + \gamma\, \hat{q}(S_{
 
 O alvo TD e a coleta *on-policy* permanecem idênticos; muda apenas a **representação do valor**, fazendo cada atualização generalizar para estados vizinhos que compartilham pesos em $\mathbf{w}$.
 
+A estrutura da Aula 02 ($\text{NewEstimate} \leftarrow \text{OldEstimate} + \text{StepSize}\,[\text{Target} - \text{OldEstimate}]$) continua viva aqui: o erro entre colchetes é o mesmo, agora projetado sobre $\mathbf{w}$ pelo gradiente $\nabla \hat{q}(S_t, A_t, \mathbf{w})$.
+
 ### 3. Tabela de símbolos
 
 A tabela traduz as convenções de Sutton & Barto (2018), Lapan (2024) e teoria de controle para o glossário da disciplina e o código em `scripts/`:
@@ -48,13 +50,13 @@ A tabela traduz as convenções de Sutton & Barto (2018), Lapan (2024) e teoria 
 | Próximo estado e ação | $S_{t+1}, A_{t+1}$ | $s_{t+1}, a_{t+1}$ | $x(t+1), u(t+1)$ | $S_{t+1}, A_{t+1}$ | `S_prox`, `A_prox` |
 | Valor de ação aproximado | $\hat{q}(s, a, \mathbf{w})$ | $Q_\theta(s, a)$ | $\hat{Q}(x, u)$ | $\hat{q}(s, a, \mathbf{w})$ | `q_atual`, `q_prox` |
 | Pesos e características | $\mathbf{w}, \mathbf{x}(s, a)$ | $\theta, \phi(s, a)$ | $\theta, \phi(x, u)$ | $\mathbf{w}, \mathbf{x}(s, a)$ | `w`, `ativos_S` |
-| *Tilings*, desconto e passo | $m$, $\gamma$, $\alpha$ | —, $\gamma$, $\text{lr}$ | —, $\gamma$, $\eta$ | $m$, $\gamma$, $\alpha$ | `n_tilings`, `gamma`, `alpha` |
+| *Tilings*, desconto e passo | $n$, $\gamma$, $\alpha$ | —, $\gamma$, $\text{lr}$ | —, $\gamma$, $\eta$ | $m$, $\gamma$, $\alpha$ | `n_tilings`, `gamma`, `alpha` |
 
 ### 4. Hipóteses
 
 1. **Markov em $S_t = (x_t, \dot{x}_t)$:** posição e velocidade resumem a mecânica do carro; omitir $\dot{x}_t$ quebra a propriedade de Markov (observabilidade parcial).
 2. **Estacionariedade:** a física e $R_{t+1} = -1$ são fixas; se a planta derivar (como variação térmica ou de carga em um motor), é preciso manter $\alpha$ constante e exploração ativa.
-3. **Aproximação linear *on-policy*:** garante gradiente constante $\nabla \hat{q} = \mathbf{x}(s,a)$ e boa estabilidade empírica. Trocar a coleta por *off-policy* sem correção ativa a **tríade mortal** (aproximação + *bootstrapping* + *off-policy*), podendo fazer $\mathbf{w}$ divergir (Sutton & Barto, 2018, § 11.3).
+3. **Aproximação linear *on-policy* e perda do *policy improvement*:** para uma política fixa (predição), o SARSA semi-gradiente linear converge ao ponto fixo TD com erro limitado pela Eq. (9.14) (Sutton & Barto, 2018, § 9.4, p. 207). No **controle**, porém, a aproximação de funções faz cair o teorema da melhoria de política (§ 10.4, p. 254): com seleção $\varepsilon$-gulosa, o algoritmo não converge no sentido clássico, mas entra em uma região limitada próxima à solução ótima onde a política pode oscilar (*chatter*) entre boas políticas (Gordon, 1996a, 2001, *apud* S&B, p. 256). Já migrar para coleta *off-policy* sem correção ativa a **tríade mortal** (aproximação + *bootstrapping* + *off-policy*), podendo fazer $\mathbf{w}$ divergir (§ 11.3).
 
 ---
 
@@ -82,11 +84,11 @@ Estados próximos compartilham quase os mesmos $m$ ladrilhos, de modo que uma at
 
 ## Formalização
 
-Buscamos $\mathbf{w} \in \mathbb{R}^d$ que minimize o erro quadrático médio de valor ponderado pela distribuição de visitas $\mu(s, a)$ (Sutton & Barto, 2018, §§ 9.2–9.3). A função objetivo teórica é:
+Buscamos $\mathbf{w} \in \mathbb{R}^d$ que minimize o erro quadrático médio de valor ponderado pela distribuição *on-policy* $\mu$ (Sutton & Barto, 2018, § 9.2, Eq. 9.1, p. 199), estendido aqui de $v_\pi$ para pares estado–ação $(s, a)$:
 
 $$\overline{\text{VE}}(\mathbf{w}) = \sum_{s \in \mathcal{S},\, a \in \mathcal{A}} \mu(s, a)\, \Big[ q_\pi(s, a) - \hat{q}(s, a, \mathbf{w}) \Big]^2$$
 
-Se conhecêssemos o alvo exato $U_t = q_\pi(S_t, A_t)$, a descida de gradiente estocástico (SGD) ajustaria os pesos na direção negativa do gradiente do erro (Sutton & Barto, 2018, § 10.1, Eq. 10.1, p. 244):
+Se conhecêssemos o alvo exato $U_t = q_\pi(S_t, A_t)$, a descida de gradiente estocástico (SGD) daria um passo proporcional a $-\frac{1}{2}\alpha\nabla\big[U_t - \hat{q}(S_t, A_t, \mathbf{w}_t)\big]^2$ (§ 9.3, Eqs. 9.4–9.5, p. 201). Pela regra da cadeia, o expoente $2$ cancela o fator $\frac{1}{2}$ e o sinal de $-\hat{q}$ inverte o sinal inicial, chegando à Eq. (10.1) (§ 10.1, p. 244):
 
 $$\mathbf{w}_{t+1} = \mathbf{w}_t + \alpha \Big[ U_t - \hat{q}(S_t, A_t, \mathbf{w}_t) \Big] \nabla \hat{q}(S_t, A_t, \mathbf{w}_t)$$
 
@@ -145,7 +147,7 @@ Para cada episódio:
 
 ## Implementação
 
-Os scripts [`tile_coding.py`](./scripts/tile_coding.py) e [`sarsa_semigradiente.py`](./scripts/sarsa_semigradiente.py) explicitam cinco decisões ocultas no pseudocódigo:
+O script [`sarsa_tile_coding.py`](./scripts/sarsa_tile_coding.py) explicita cinco decisões ocultas no pseudocódigo:
 
 1. **Deslocamentos assimétricos:** deslocar igualmente $x$ e $\dot{x}$ gera viés diagonal (Sutton & Barto, 2018, Fig. 9.11, pp. 219–220). Seguindo a regra de Miller e Glanz (1996) citada no livro — vetor dos primeiros inteiros ímpares $(1, 3, \dots, 2k-1)$ e $m$ potência de 2 com $m \ge 4k$ —, para $k = 2$ adotamos $m = 8$, deslocamento $(1, 3) \bmod m$ e $n_d + 1$ células por dimensão quando $m > 1$ para evitar compressão nas bordas.
 2. **`terminated` vs. `truncated` no Gymnasium:** no `MountainCar-v0`, só zeramos o *bootstrapping* quando `terminated=True` ($x \ge 0{,}5$). Quando `truncated=True` (estouro de tempo), mantemos o termo $\gamma \hat{q}(S_{t+1}, A_{t+1}, \mathbf{w})$ antes de encerrar o episódio, evitando criar um "alvo falso" no limite de passos. Usamos `max_episode_steps=1000` (em vez do padrão `200`) para reproduzir o Exemplo 10.1 do livro.
@@ -157,7 +159,7 @@ Os scripts [`tile_coding.py`](./scripts/tile_coding.py) e [`sarsa_semigradiente.
 
 ## Experimentos
 
-Executados via [`scripts/experimentos.py`](./scripts/experimentos.py) em CPU (~3,5 min no modo completo, `--semente 202601`), com `MountainCar-v0`, $\gamma = 1$, $\varepsilon = 0$ e teto de $1000$ passos.
+Executados via [`scripts/sarsa_tile_coding_experimentos.py`](./scripts/sarsa_tile_coding_experimentos.py) em CPU (~3,5 min no modo completo, `--semente 202601`), com `MountainCar-v0`, $\gamma = 1$, $\varepsilon = 0$ e teto de $1000$ passos.
 
 ### 1. Ablação: *Tile Coding* ($m = 8$) supera uma grade discreta única ($m = 1$)?
 
@@ -179,7 +181,9 @@ Plotamos $-\max_a \hat{q}(s, a, \mathbf{w})$ — análogo à Figura 10.1 de Sutt
 
 ![Superfície de custo-para-ir nos episódios 12, 100 e 500](media/superficie_custo_para_ir.png)
 
-Do episódio 12 (334 passos) aos episódios 100 (115 passos) e 500 (148 passos), surge um pico de ~100 passos em $(x \approx -0{,}5,\; \dot{x} \approx 0)$ — o fundo do vale parado exige embalo prévio — cercado por uma rampa em espiral que cai até zero na bandeira ($x = 0{,}5$).
+Do episódio 12 (334 passos, pico ~41) aos episódios 100 (115 passos, pico ~92) e 500 (148 passos, pico ~114), surge um pico em $(x \approx -0{,}5,\; \dot{x} \approx 0)$ — o vale parado exige embalo prévio — cercado por uma rampa em espiral que zera em $x = 0{,}5$ (variações pontuais entre 115 e 148 refletem a posição inicial aleatória em $[-0{,}6,\; -0{,}4)$ e o *chattering* com $\alpha$ constante). A animação abaixo — gerada por [`scripts/sarsa_tile_coding_demo_visual.py`](./scripts/sarsa_tile_coding_demo_visual.py), que também pode ser executada em janela interativa ao vivo — sincroniza o movimento do carro na montanha com sua trajetória sobre a superfície de custo-para-ir nos episódios 12, 50 e 300:
+
+![Demonstração ao vivo: carro na montanha e superfície de custo-para-ir nos episódios 12, 50 e 300](media/demo_ao_vivo.gif)
 
 ### 3. Varredura de $\alpha \cdot m$ e número de *tilings* $m$
 
@@ -208,16 +212,17 @@ Em escala logarítmica, normalizar o eixo por $\alpha \cdot m$ alinha o vale ót
 
 ## Referências
 
-- **SUTTON, R. S.; BARTO, A. G.** *Reinforcement Learning: An Introduction*. 2. ed. MIT Press, 2018. §§ 6.4, 9.1–9.6 (pp. 217–223, Eq. 9.19, Figs. 9.10–9.11), §§ 10.1–10.3 (pp. 243–248, Eqs. 10.1–10.3, Exemplo 10.1, Figs. 10.1, 10.2 e 10.4), § 11.3, § 12.7 e § 13.7.
-- **LAPAN, M.** *Deep Reinforcement Learning Hands-On*. 3. ed. Packt Publishing, 2024. Caps. 1, 4, 6 e 16.
+- **SUTTON, R. S.; BARTO, A. G.** *Reinforcement Learning: An Introduction*. 2. ed. MIT Press, 2018. §§ 6.4, 9.1–9.6 (pp. 199–223, Eqs. 9.1, 9.4–9.5, 9.14, 9.19, Figs. 9.10–9.11), §§ 10.1–10.4 (pp. 243–256, Eqs. 10.1–10.3, Exemplo 10.1, Figs. 10.1, 10.2 e 10.4; incluindo citações a Miller & Glanz, 1996, p. 220, e Gordon, 1996a, 2001, pp. 254–256), § 11.3, § 12.7 e § 13.7.
+- **LAPAN, M.** *Deep Reinforcement Learning Hands-On*. 3. ed. Packt Publishing, 2024. Caps. 1, 4, 6 e 16 (referência complementar da bibliografia da disciplina).
 - **FARAMA FOUNDATION.** *Gymnasium — MountainCar-v0*. Disponível em: <https://gymnasium.farama.org/environments/classic_control/mountain_car/>.
 
 ### Divergências entre fontes
 
-- **Índice da recompensa:** Lapan (2024) e exemplos do Gymnasium usam $r_t$; adotamos $R_{t+1}$ (`R_prox`), conforme Sutton & Barto (2018) e o glossário da disciplina.
+- **Índice da recompensa e subscritos do pseudocódigo:** Lapan (2024) e exemplos do Gymnasium usam $r_t$; adotamos $R_{t+1}$ (`R_prox`), conforme o glossário da disciplina. Além disso, o pseudocódigo de S&B (p. 244) omite índices temporais ($S, A, R, S', A'$), enquanto mantemos $S_t, A_t, R_{t+1}, S_{t+1}, A_{t+1}$ para consistência com a Eq. (10.2).
+- **Símbolo do número de *tilings*:** S&B (§ 9.5.4) usa $n$; adotamos $m$ neste texto para evitar conflito com o $n$ de *n-step* SARSA (§ 10.2).
 - **Limite de passos e domínio do `MountainCar-v0`:** Sutton & Barto (p. 245) delimitam $x \in [-1{,}2,\; 0{,}5]$ sem limite de passos por episódio, enquanto o Gymnasium declara caixa $[-1{,}2,\; 0{,}6]$ e trunca em `200` passos. Adotamos `max_episode_steps=1000` (parametrizável) e distinguimos `terminated` de `truncated`.
 - **Indexação do *tile coding*:** a referência `tiles3.py` citada na nota de rodapé 1 da p. 246 de S&B usa *hashing* (`IHT(4096)`); implementamos indexação explícita sem colisões para clareza didática em 2D.
 
-### Declaração de autoria e uso de IA generativa
+### Uso de IA generativa
 
-Todo o código em `scripts/` foi implementado do zero sem reutilização de código de terceiros (usando apenas `numpy`, `gymnasium` e `matplotlib`). Ferramentas de IA generativa (Antigravity / Gemini) foram empregadas como apoio na organização do plano, revisão de redação, otimização do laço de treino e checagem da rubrica; toda a formalização, código e resultados foram verificados contra Sutton & Barto (2018).
+ Ferramentas de IA generativa (Claude / Gemini) foram empregadas como apoio na organização do plano, revisão de redação, otimização do laço de treino, checagem da simbolos e estruturação base dos scripts;
