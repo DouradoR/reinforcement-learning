@@ -37,6 +37,16 @@ from sarsa_tile_coding import (
 DIR_MEDIA = Path(__file__).resolve().parent.parent / "media"
 
 
+def _importar_pyplot():
+    """Importa matplotlib em modo headless (Agg) para salvar figuras sem GUI."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    return plt
+
+
 def experimento_ablacao(
     sementes: int,
     episodios: int,
@@ -89,7 +99,7 @@ def experimento_ablacao(
     if not salvar_figura:
         return resultados
 
-    import matplotlib.pyplot as plt
+    plt = _importar_pyplot()
 
     DIR_MEDIA.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(9.5, 5.2))
@@ -147,8 +157,12 @@ def experimento_superficie(
     salvar_figura: bool = True,
 ) -> dict[int, np.ndarray]:
     """Experimento 2: superficie de custo-para-ir -max_a q_hat(s, a, w)."""
-    marcos = (12, min(100, episodios // 2), episodios)
-    marcos = tuple(sorted(set(marcos)))
+    if episodios < 1:
+        raise ValueError("episodios deve ser pelo menos 1.")
+    candidatos = (12, min(100, episodios // 2), episodios)
+    marcos = tuple(sorted({ep for ep in candidatos if 1 <= ep <= episodios}))
+    if not marcos:
+        marcos = (episodios,)
     print(f"\n[2/3] Superficie de custo-para-ir (episodios {marcos}, m=8, semente={semente_base})")
 
     passos, _, codificador, snapshots = treinar_sarsa_semigradiente(
@@ -168,7 +182,7 @@ def experimento_superficie(
     if not salvar_figura:
         return snapshots
 
-    import matplotlib.pyplot as plt
+    plt = _importar_pyplot()
 
     DIR_MEDIA.mkdir(parents=True, exist_ok=True)
     n_pontos = 45
@@ -264,7 +278,7 @@ def experimento_varredura(
     if not salvar_figura:
         return resumo
 
-    import matplotlib.pyplot as plt
+    plt = _importar_pyplot()
 
     DIR_MEDIA.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(9.5, 5.2))

@@ -24,6 +24,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+> **Windows (PowerShell):** se `Activate.ps1` for bloqueado pela política de execução, rode `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` ou chame `.\.venv\Scripts\python.exe` diretamente. **Linux (janela interativa):** o modo visual ao vivo usa o backend padrão do Matplotlib (ex.: `TkAgg`, que exige o pacote de sistema `python3-tk` em distros Debian/Ubuntu); sem interface gráfica, o script entra automaticamente em modo `--sem-janela`.
+
 ## 1. Treino unitário de demonstração (`sarsa_tile_coding.py`)
 
 Roda um único agente em `MountainCar-v0` e imprime o tamanho do vetor de pesos $\mathbf{w}$, a memória estimada em `float32` e a evolução dos passos por episódio:
@@ -41,13 +43,13 @@ O que esperar com os valores padrão (`--episodios 500 --tilings 8 --alfa-total 
 
 ## 2. Reprodução completa das figuras (`sarsa_tile_coding_experimentos.py`)
 
-Para gerar todas as figuras de `../media/` exatamente como aparecem no `README.md` principal (~3,5 minutos em CPU):
+Para gerar todas as figuras de `../media/` exatamente como aparecem no `README.md` principal (~3,5–6 minutos em CPU, dependendo do hardware):
 
 ```bash
 python scripts/sarsa_tile_coding_experimentos.py
 ```
 
-Para uma verificação rápida (~35–60 segundos em CPU, com 3 sementes e menos episódios):
+Para uma verificação rápida (~1–2 minutos em CPU, com 3 sementes e menos episódios):
 
 ```bash
 python scripts/sarsa_tile_coding_experimentos.py --rapido

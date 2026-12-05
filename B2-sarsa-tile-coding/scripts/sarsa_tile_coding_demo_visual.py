@@ -119,6 +119,16 @@ def rodar_demo_visual(
 
     import matplotlib.pyplot as plt
 
+    if not sem_janela:
+        backend_atual = matplotlib.get_backend().lower()
+        backends_nao_interativos = {"agg", "cairo", "pdf", "pgf", "ps", "svg", "template"}
+        if backend_atual in backends_nao_interativos:
+            print(
+                f"Aviso: backend Matplotlib '{matplotlib.get_backend()}' nao e interativo "
+                "(ambiente sem GUI ou sem python3-tk). Executando em modo --sem-janela."
+            )
+            sem_janela = True
+
     rng = np.random.default_rng(semente)
     env = criar_ambiente(max_passos=max_passos)
 

@@ -14,6 +14,8 @@ Repositório de estudos e materiais demonstrativos desenvolvidos para a discipli
 
 ## Execução rápida (B2)
 
+**Requisito:** Python `>= 3.12`.
+
 ```bash
 cd B2-sarsa-tile-coding
 python -m venv .venv
@@ -27,6 +29,8 @@ python scripts/sarsa_tile_coding.py
 python scripts/sarsa_tile_coding_experimentos.py
 python scripts/sarsa_tile_coding_demo_visual.py
 ```
+
+> **Notas:** no PowerShell do Windows, se a ativação da `.venv` for bloqueada pela política de execução, execute `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (ou invoque `.\.venv\Scripts\python.exe` diretamente). Em ambientes sem interface gráfica (SSH/WSL/Linux sem `python3-tk`), use `--sem-janela --salvar-gif media/demo_ao_vivo.gif` na demonstração visual.
 
 ---
 
